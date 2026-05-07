@@ -1,0 +1,49 @@
+{
+  "summary": "Comprehensive backend + frontend testing for StockWise. 22/22 backend tests pass (15 e2e against public URL + 7 unit). All requested frontend flows verified: dashboard, search autocomplete, stock details with all 6 timeframes & chart toggles, watchlist add/remove with persistence, history table sort/paginate/filter/CSV export, theme toggle with localStorage persistence, 404 page, empty watchlist state.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {
+        "screen": "Dashboard sparklines (StockCard, IndexCard)",
+        "issues": [
+          "Recharts emits dozens of console warnings: 'The width(-1) and height(-1) of chart should be greater than 0...' Likely caused by ResponsiveContainer being measured before the parent grid layout settles. Add a fixed minHeight/minWidth to the sparkline container or set aspect ratio. Cosmetic only — charts render correctly."
+        ]
+      },
+      {
+        "screen": "StockDetails — Historical Data filter",
+        "issues": [
+          "Date range filter uses native HTML <input type='date'> (browser default mm/dd/yyyy picker) instead of shadcn Calendar/Popover component. Inconsistent with the rest of the polished UI and looks unstyled in dark mode."
+        ]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_public_api.py",
+    "/app/backend/tests/test_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "[Low] Silence Recharts width(-1)/height(-1) warnings by giving sparkline ResponsiveContainer a fixed height (e.g. height={56}) or wrapping with a sized parent.",
+    "[Low] Replace native <input type='date'> filter on the History table with a shadcn Calendar/Popover for visual consistency."
+  ],
+  "critical_code_review_comments": [
+    "server.py uses deprecated @app.on_event('startup'/'shutdown') — FastAPI recommends lifespan handlers. Non-blocking but worth modernising.",
+    "Watchlist user identity is taken from the X-User-Id header without any validation; current frontend stores it as 'stockwise:user-id' in localStorage. Acceptable for MVP given no auth, but document the trust model.",
+    "stock_service caches None-safe but Quote cache may persist stale data because there's no TTL on synthesised quotes — fine since mock is deterministic."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_public_api.py (created)"
+  ],
+  "success_rate": {"backend": "100% (22/22)", "frontend": "100% of requested flows"},
+  "test_credentials": "N/A — app has no auth. Watchlist isolation is via per-browser X-User-Id header (auto-generated, persisted in localStorage as 'stockwise:user-id').",
+  "seed_data_creation": "Backend tests use a unique X-User-Id (TEST_<uuid>) per run so they don't collide with the seeded 'default' user that contains 5 demo items.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Public URL https://tradedash-76.preview.emergentagent.com. Backend pytest entrypoint: `cd /app/backend && python -m pytest tests/ -v`. Mock data is deterministic — same symbol returns same quote. Watchlist persistence is real MongoDB. New users start with EMPTY watchlist (only 'default' user has the seeded items).",
+  "rca_of_the_issue": "No bugs found. Implementation is solid: routes/services separation, Pydantic models, MongoDB upsert that prevents duplicates, deterministic mock provider, proper data-testid coverage on every interactive element."
+}

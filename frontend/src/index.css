@@ -19,7 +19,7 @@
         --secondary-foreground: 240 10% 4%;
         --muted: 240 5% 96%;
         --muted-foreground: 240 4% 45%;
-        --accent: 240 5% 96%;
+        --accent: 240 5% 94%;
         --accent-foreground: 240 10% 4%;
         --destructive: 0 72% 51%;
         --destructive-foreground: 0 0% 100%;
@@ -32,20 +32,20 @@
         --chart-3: 0 72% 51%;
         --chart-4: 38 92% 50%;
         --chart-5: 270 70% 55%;
-        --radius: 0.5rem;
+        --radius: 0.625rem;
     }
     .dark {
-        --background: 240 10% 3.5%;
+        --background: 240 10% 3.9%;
         --foreground: 0 0% 98%;
-        --card: 240 6% 10%;
+        --card: 240 6% 8%;
         --card-foreground: 0 0% 98%;
-        --popover: 240 6% 10%;
+        --popover: 240 6% 9%;
         --popover-foreground: 0 0% 98%;
         --primary: 217 91% 60%;
         --primary-foreground: 0 0% 100%;
-        --secondary: 240 4% 16%;
+        --secondary: 240 4% 14%;
         --secondary-foreground: 0 0% 98%;
-        --muted: 240 4% 16%;
+        --muted: 240 4% 12%;
         --muted-foreground: 240 5% 65%;
         --accent: 240 4% 16%;
         --accent-foreground: 0 0% 98%;
@@ -73,32 +73,49 @@
             sans-serif;
         font-feature-settings: "ss01", "ss02";
         -webkit-font-smoothing: antialiased;
+        -webkit-tap-highlight-color: transparent;
     }
-    h1,
-    h2,
-    h3,
-    h4,
-    h5,
-    h6 {
+    h1, h2, h3, h4, h5, h6 {
         font-family: "Manrope", sans-serif;
         letter-spacing: -0.02em;
     }
-    .font-mono,
-    .tabular {
+    .font-mono, .tabular {
         font-family: "JetBrains Mono", ui-monospace, monospace;
         font-variant-numeric: tabular-nums;
     }
     code {
         font-family: "JetBrains Mono", monospace;
     }
+
+    /* Better focus rings */
+    :focus-visible {
+        @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+    }
+
+    /* Larger touch targets on mobile */
+    @media (pointer: coarse) {
+        button, a, [role="button"] {
+            min-height: 36px;
+        }
+    }
+
+    /* Prevent zoom on input focus on iOS */
+    @supports (-webkit-touch-callout: none) {
+        input, select, textarea {
+            font-size: 16px;
+        }
+    }
 }
 
 @layer components {
     .card-base {
-        @apply bg-card border border-border rounded-lg overflow-hidden;
+        @apply bg-card border border-border rounded-xl overflow-hidden;
+    }
+    .dark .card-base {
+        box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.04) inset, 0 4px 12px -4px rgba(0, 0, 0, 0.4);
     }
     .card-hover {
-        @apply transition-all duration-200 hover:-translate-y-[2px] hover:border-primary/40 hover:shadow-lg;
+        @apply transition-all duration-200 ease-out hover:-translate-y-[2px] hover:border-primary/40 hover:shadow-lg active:translate-y-0 active:scale-[0.99];
     }
     .nav-blur {
         @apply sticky top-0 z-50 backdrop-blur-xl bg-background/75 border-b border-border;
@@ -110,7 +127,7 @@
         @apply text-rose-500 dark:text-rose-400;
     }
     .pill {
-        @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium font-mono;
+        @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium font-mono whitespace-nowrap;
     }
     .pill-gain {
         @apply pill bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20;
@@ -122,12 +139,8 @@
 
 /* skeleton shimmer */
 @keyframes shimmer {
-    0% {
-        background-position: -200% 0;
-    }
-    100% {
-        background-position: 200% 0;
-    }
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
 }
 .skeleton {
     background: linear-gradient(
@@ -140,24 +153,74 @@
     animation: shimmer 1.6s ease-in-out infinite;
 }
 
-/* Recharts tooltip clean */
+/* tailwindcss-animate compatible utilities */
+@keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@keyframes zoom-in-95 {
+    from { transform: scale(.95); }
+    to { transform: scale(1); }
+}
+@keyframes slide-in-from-bottom-4 {
+    from { transform: translateY(1rem); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+@keyframes slide-in-from-top-2 {
+    from { transform: translateY(-0.5rem); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+.animate-in {
+    animation-fill-mode: both;
+}
+.fade-in { animation-name: fade-in; }
+.zoom-in-95 { animation-name: zoom-in-95, fade-in; }
+.slide-in-from-bottom-4 { animation-name: slide-in-from-bottom-4; }
+.slide-in-from-top-2 { animation-name: slide-in-from-top-2; }
+.duration-200 { animation-duration: 200ms; }
+.duration-300 { animation-duration: 300ms; }
+.ease-out { animation-timing-function: cubic-bezier(0, 0, 0.2, 1); }
+
+/* Recharts polish */
 .recharts-default-tooltip {
     background-color: transparent !important;
     border: none !important;
 }
+.recharts-tooltip-cursor {
+    transition: opacity 150ms ease-out;
+}
+.recharts-surface {
+    overflow: visible;
+}
 
-/* Scrollbar (subtle) */
+/* Subtle scrollbar */
 ::-webkit-scrollbar {
     width: 10px;
     height: 10px;
 }
-::-webkit-scrollbar-track {
-    background: transparent;
-}
+::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
     background: hsl(var(--border));
     border-radius: 6px;
 }
 ::-webkit-scrollbar-thumb:hover {
     background: hsl(var(--muted-foreground) / 0.5);
+}
+
+/* Prevent overscroll bounce showing background on iOS */
+html, body {
+    overscroll-behavior-y: none;
+}
+
+/* Smooth font rendering */
+* {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Card press feedback on mobile */
+@media (hover: none) {
+    .card-hover:active {
+        transform: scale(0.99);
+    }
 }

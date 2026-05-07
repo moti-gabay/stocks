@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Maskable: keep critical content within central 80% safe zone -->
+  <rect width="512" height="512" fill="#09090B"/>
+  <g transform="translate(64,64)">
+    <rect width="384" height="384" rx="56" fill="#0f172a"/>
+    <path d="M52 280 L120 250 L180 268 L232 196 L280 224 L332 152 L356 124"
+          stroke="#3B82F6" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <circle cx="180" cy="268" r="14" fill="#10B981"/>
+    <circle cx="280" cy="224" r="14" fill="#10B981"/>
+    <circle cx="356" cy="124" r="18" fill="#10B981"/>
+  </g>
+</svg>

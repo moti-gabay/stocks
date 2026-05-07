@@ -15,6 +15,12 @@ export const stocksApi = {
     });
     return data;
   },
+  insights: async (symbol) => {
+    const { data } = await client.get(
+      `/stocks/${encodeURIComponent(symbol)}/insights`,
+    );
+    return data;
+  },
 };
 
 export const marketApi = {
@@ -42,6 +48,23 @@ export const watchlistApi = {
   },
   remove: async (symbol) => {
     const { data } = await client.delete(`/watchlist/${encodeURIComponent(symbol)}`);
+    return data;
+  },
+};
+
+export const portfolioApi = {
+  summary: async () => {
+    const { data } = await client.get("/portfolio");
+    return data;
+  },
+  add: async (payload) => {
+    const { data } = await client.post("/portfolio", payload);
+    return data;
+  },
+  remove: async (positionId) => {
+    const { data } = await client.delete(
+      `/portfolio/${encodeURIComponent(positionId)}`,
+    );
     return data;
   },
 };

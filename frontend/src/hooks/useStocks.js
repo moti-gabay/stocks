@@ -1,6 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
-import { stocksApi, marketApi, watchlistApi } from "../api";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { stocksApi, marketApi, watchlistApi, portfolioApi } from "../api";
 
 export function useStockSearch(query) {
   const enabled = !!query && query.length > 0;
@@ -28,6 +27,17 @@ export function useStockHistory(symbol, range) {
     queryFn: () => stocksApi.history(symbol, range),
     enabled: !!symbol && !!range,
     staleTime: 60_000,
+  });
+}
+
+export function useStockInsights(symbol) {
+  return useQuery({
+    queryKey: ["insights", symbol],
+    queryFn: () => stocksApi.insights(symbol),
+    enabled: !!symbol,
+    staleTime: 5 * 60_000,
+    refetchOnWindowFocus: false,
+    retry: 1,
   });
 }
 
@@ -70,5 +80,30 @@ export function useRemoveFromWatchlist() {
   return useMutation({
     mutationFn: ({ symbol }) => watchlistApi.remove(symbol),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["watchlist"] }),
+  });
+}
+
+export function usePortfolio() {
+  return useQuery({
+    queryKey: ["portfolio"],
+    queryFn: () => portfolioApi.summary(),
+    staleTime: 30_000,
+    refetchInterval: 120_000,
+  });
+}
+
+export function useAddPosition() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload) => portfolioApi.add(payload),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["portfolio"] }),
+  });
+}
+
+export function useRemovePosition() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id }) => portfolioApi.remove(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["portfolio"] }),
   });
 }

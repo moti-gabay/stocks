@@ -1,13 +1,26 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, Star } from "lucide-react";
-import { useStockQuote, useStockHistory, useWatchlist, useAddToWatchlist, useRemoveFromWatchlist } from "../hooks/useStocks";
+import {
+  useStockQuote,
+  useStockHistory,
+  useWatchlist,
+  useAddToWatchlist,
+  useRemoveFromWatchlist,
+} from "../hooks/useStocks";
 import PriceWidget from "../components/stock/PriceWidget";
 import KeyStats from "../components/stock/KeyStats";
 import TimeframeSelector from "../components/chart/TimeframeSelector";
 import { LineAreaChart, CandlestickChart } from "../components/chart/PriceChart";
 import HistoryTable from "../components/table/HistoryTable";
-import { ChartSkeleton, StatSkeleton, TableSkeleton } from "../components/skeletons/Skeletons";
+import {
+  ChartSkeleton,
+  StatSkeleton,
+  TableSkeleton,
+  PriceWidgetSkeleton,
+} from "../components/skeletons/Skeletons";
+import InsightsCard from "../components/insights/InsightsCard";
+import { analytics, Events } from "../lib/analytics";
 
 export default function StockDetails() {
   const { symbol } = useParams();
@@ -20,6 +33,7 @@ export default function StockDetails() {
   const { data: watchlist } = useWatchlist();
   const addMut = useAddToWatchlist();
   const removeMut = useRemoveFromWatchlist();
+  const { data: yearHist } = useStockHistory(sym, "1Y");
 
   const inWatchlist = useMemo(
     () => watchlist?.some((w) => w.symbol === sym),
@@ -27,8 +41,9 @@ export default function StockDetails() {
   );
   const positive = (quote?.change_percent ?? 0) >= 0;
 
-  // 1Y full-range table data, independent of chart timeframe
-  const { data: yearHist } = useStockHistory(sym, "1Y");
+  useEffect(() => {
+    if (sym) analytics.track(Events.StockViewed, { symbol: sym });
+  }, [sym]);
 
   if (quoteError) {
     return (
@@ -58,16 +73,7 @@ export default function StockDetails() {
       </Link>
 
       <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
-        {quoteLoading ? (
-          <div className="space-y-3">
-            <div className="skeleton h-3 w-20 rounded-md" />
-            <div className="skeleton h-8 w-64 rounded-md" />
-            <div className="skeleton h-12 w-48 rounded-md" />
-          </div>
-        ) : (
-          <PriceWidget quote={quote} />
-        )}
-
+        {quoteLoading ? <PriceWidgetSkeleton /> : <PriceWidget quote={quote} />}
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -75,15 +81,17 @@ export default function StockDetails() {
               if (!quote) return;
               if (inWatchlist) {
                 removeMut.mutate({ symbol: sym });
+                analytics.track(Events.WatchlistRemoved, { symbol: sym });
               } else {
                 addMut.mutate({ symbol: sym, name: quote.name });
+                analytics.track(Events.WatchlistAdded, { symbol: sym });
               }
             }}
             disabled={!quote || addMut.isPending || removeMut.isPending}
             data-testid="watchlist-toggle"
-            className={`inline-flex items-center gap-2 h-10 px-4 rounded-md text-sm font-medium transition-colors ${
+            className={`inline-flex items-center gap-2 h-11 px-4 rounded-md text-sm font-medium transition-all duration-150 active:scale-[0.97] ${
               inWatchlist
-                ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
                 : "border border-input bg-background hover:bg-accent"
             }`}
           >
@@ -93,42 +101,58 @@ export default function StockDetails() {
         </div>
       </div>
 
-      {/* Chart card */}
-      <div className="card-base p-4 md:p-6 space-y-4" data-testid="chart-card">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-          <TimeframeSelector value={range} onChange={setRange} />
-          <div className="inline-flex p-1 bg-muted rounded-md border border-border">
-            {[
-              { id: "line", label: "Line" },
-              { id: "candle", label: "Candles" },
-            ].map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                data-testid={`charttype-${t.id}`}
-                onClick={() => setChartType(t.id)}
-                className={`px-3 py-1.5 rounded text-xs font-mono font-medium transition-colors ${
-                  chartType === t.id
-                    ? "bg-background text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
+      {/* Layout: chart on left, AI insights on right (lg+) */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
+        <div className="lg:col-span-2 card-base p-4 md:p-5 space-y-4" data-testid="chart-card">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <TimeframeSelector
+              value={range}
+              onChange={(tf) => {
+                setRange(tf);
+                analytics.track(Events.ChartTimeframeChanged, { tf, symbol: sym });
+              }}
+            />
+            <div className="inline-flex p-1 bg-muted rounded-md border border-border">
+              {[
+                { id: "line", label: "Line" },
+                { id: "candle", label: "Candles" },
+              ].map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  data-testid={`charttype-${t.id}`}
+                  onClick={() => {
+                    setChartType(t.id);
+                    analytics.track(Events.ChartTypeChanged, { type: t.id });
+                  }}
+                  className={`px-3 py-1.5 rounded text-xs font-mono font-medium transition-all ${
+                    chartType === t.id
+                      ? "bg-background text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
           </div>
+          {histLoading ? (
+            <ChartSkeleton height={380} />
+          ) : !hist?.candles?.length ? (
+            <div className="h-[380px] flex items-center justify-center text-sm text-muted-foreground">
+              No chart data available
+            </div>
+          ) : chartType === "line" ? (
+            <LineAreaChart data={hist.candles} range={range} positive={positive} />
+          ) : (
+            <CandlestickChart data={hist.candles} range={range} />
+          )}
         </div>
-        {histLoading ? (
-          <ChartSkeleton height={380} />
-        ) : !hist?.candles?.length ? (
-          <div className="h-[380px] flex items-center justify-center text-sm text-muted-foreground">
-            No chart data available
-          </div>
-        ) : chartType === "line" ? (
-          <LineAreaChart data={hist.candles} range={range} positive={positive} />
-        ) : (
-          <CandlestickChart data={hist.candles} range={range} />
-        )}
+
+        {/* AI Insights */}
+        <div className="lg:col-span-1">
+          <InsightsCard symbol={sym} />
+        </div>
       </div>
 
       {/* Stats */}
@@ -158,7 +182,6 @@ export default function StockDetails() {
         </div>
       )}
 
-      {/* History Table */}
       {!yearHist ? (
         <TableSkeleton rows={8} />
       ) : (

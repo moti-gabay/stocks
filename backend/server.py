@@ -17,6 +17,8 @@ from core.middleware import LoggingMiddleware, RateLimitMiddleware
 from routes.market import router as market_router
 from routes.stocks import router as stocks_router
 from routes.watchlist import router as watchlist_router
+from routes.portfolio import router as portfolio_router
+from routes.insights import router as insights_router
 
 setup_logging()
 logger = get_logger("server")
@@ -83,8 +85,10 @@ async def health():
 
 
 api_router.include_router(stocks_router)
+api_router.include_router(insights_router)
 api_router.include_router(market_router)
 api_router.include_router(watchlist_router)
+api_router.include_router(portfolio_router)
 
 app.include_router(api_router)
 

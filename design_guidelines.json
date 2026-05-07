@@ -1,0 +1,129 @@
+{
+  "theme": "dark/light",
+  "archetype": "4 - Swiss & High-Contrast",
+  "mood": "Authoritative, functional, precise, and high-performance.",
+  "color_palette": {
+    "dark": {
+      "background": "#09090B",
+      "surface": "#18181B",
+      "surface_hover": "#27272A",
+      "border": "#27272A",
+      "text_primary": "#FAFAFA",
+      "text_secondary": "#A1A1AA",
+      "primary": "#3B82F6",
+      "primary_hover": "#60A5FA",
+      "success": "#10B981",
+      "danger": "#EF4444",
+      "warning": "#F59E0B"
+    },
+    "light": {
+      "background": "#FAFAFA",
+      "surface": "#FFFFFF",
+      "surface_hover": "#F4F4F5",
+      "border": "#E4E4E7",
+      "text_primary": "#09090B",
+      "text_secondary": "#71717A",
+      "primary": "#2563EB",
+      "primary_hover": "#1D4ED8",
+      "success": "#059669",
+      "danger": "#DC2626",
+      "warning": "#D97706"
+    }
+  },
+  "typography": {
+    "headings": {
+      "family": "Manrope",
+      "weights": ["400", "700", "800"],
+      "letter_spacing": "tracking-tight"
+    },
+    "body": {
+      "family": "IBM Plex Sans",
+      "weights": ["400", "500", "600"],
+      "letter_spacing": "tracking-normal"
+    },
+    "numbers_and_data": {
+      "family": "JetBrains Mono",
+      "weights": ["400", "500", "700"],
+      "letter_spacing": "tracking-tight",
+      "usage": "Use for all ticker symbols, stock prices, percentages, and tabular data."
+    },
+    "scale": {
+      "h1": "text-4xl md:text-5xl lg:text-6xl",
+      "h2": "text-2xl md:text-3xl lg:text-4xl",
+      "h3": "text-xl md:text-2xl",
+      "h4": "text-lg md:text-xl",
+      "body": "text-sm md:text-base",
+      "small": "text-xs md:text-sm"
+    }
+  },
+  "layout_and_spacing": {
+    "grid_system": "Control Room Grid (Dashboard focus)",
+    "container_padding": "p-4 md:p-6 lg:p-8",
+    "widget_gap": "gap-4 md:gap-6",
+    "border_radius": "rounded-lg",
+    "card_styles": {
+      "base": "bg-card border border-border rounded-lg shadow-sm overflow-hidden",
+      "hover": "transition-all duration-200 hover:-translate-y-[2px] hover:shadow-md hover:border-primary/50"
+    },
+    "header_styles": "sticky top-0 z-50 backdrop-blur-xl bg-background/80 border-b border-border shadow-sm",
+    "alignment_rules": "Left-align dense data, center-align empty states or calls to action. Use optical alignment for icons within buttons."
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-primary text-primary-foreground hover:bg-primary/90 rounded-md px-4 py-2 font-medium transition-colors",
+      "secondary": "bg-secondary text-secondary-foreground hover:bg-secondary/80 rounded-md px-4 py-2 font-medium transition-colors",
+      "outline": "border border-input bg-background hover:bg-accent hover:text-accent-foreground rounded-md px-4 py-2 font-medium transition-colors"
+    },
+    "tables": {
+      "style": "w-full text-sm text-left",
+      "header": "text-xs uppercase tracking-wider text-muted-foreground bg-muted/50 font-mono",
+      "row": "border-b border-border hover:bg-muted/50 transition-colors cursor-pointer",
+      "cell": "p-3 md:p-4 align-middle"
+    },
+    "charts": {
+      "library": "recharts",
+      "tooltip": "Use custom Recharts tooltip with backdrop-blur-md bg-background/90 border border-border p-3 rounded-md shadow-lg",
+      "axes": "Use JetBrains Mono for tick labels, color text-muted-foreground",
+      "lines": "Stroke width 2, use emerald-500 for gains, rose-500 for losses"
+    },
+    "forms": {
+      "input": "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+      "search": "relative flex items-center w-full max-w-md. Icon absolutely positioned left, input pl-9."
+    }
+  },
+  "interactions": {
+    "hover": "Always explicitly define hover colors (e.g. hover:bg-muted). Darken or lighten based on background.",
+    "focus": "Use focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+    "motion": "Use smooth, fast transitions (duration-150 or duration-200). Avoid bouncy or slow animations in financial context."
+  },
+  "assets": {
+    "icons": {
+      "library": "lucide-react",
+      "style": "stroke-width 2, clean, geometric."
+    },
+    "media": [
+      {
+        "category": "user_avatar",
+        "description": "Professional user avatar for dashboard header.",
+        "url": "https://images.pexels.com/photos/6146051/pexels-photo-6146051.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"
+      },
+      {
+        "category": "market_overview_background",
+        "description": "Dark abstract data visualization grid for the market overview hero card.",
+        "url": "https://images.unsplash.com/photo-1760978631959-87fa2724d6e9?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzJ8MHwxfHNlYXJjaHwyfHxkYXJrJTIwYWJzdHJhY3QlMjBkYXRhJTIwdmlzdWFsaXphdGlvbiUyMGdyaWR8ZW58MHx8fHwxNzc4MTMxMjU0fDA&ixlib=rb-4.1.0&q=85"
+      }
+    ]
+  },
+  "instructions_to_main_agent": [
+    "Install and configure 'lucide-react' for icons.",
+    "Install 'recharts' for drawing the 1D/1W/1M/1Y stock charts.",
+    "Ensure 'JetBrains Mono' font is loaded and used strictly for tickers and numbers (prices, percentages).",
+    "Ensure 'Manrope' is used for all headings.",
+    "Implement full Dark/Light mode toggle utilizing Tailwind's 'dark:' classes or CSS variables.",
+    "Do not use Shadcn card component if you want extreme customizability; instead build raw divs with the defined 'card_styles'. However, for tabs and dropdowns, use Shadcn.",
+    "For the Market Overview card, utilize the 'market_overview_background' image as a subtle background layer with low opacity.",
+    "Include 'data-testid' attributes on all interactive elements (buttons, search inputs, tabs, table rows).",
+    "For positive price changes use text-emerald-500, for negative use text-rose-500. Add appropriate arrow icons.",
+    "Avoid using generic blue/teal for the main UI unless for neutral active states; let the green/red financial indicators dominate user attention."
+  ]
+}
